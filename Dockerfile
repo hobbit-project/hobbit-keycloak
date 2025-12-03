@@ -1,13 +1,13 @@
-FROM jboss/keycloak:2.4.0.Final
+FROM quay.io/keycloak/keycloak:26.4
 
-MAINTAINER m.weindel@usu.de
+# Copy the new config file to the 'conf' directory
+COPY configuration/keycloak.conf /opt/keycloak/conf/keycloak.conf
 
-ADD configuration/standalone.xml /opt/jboss/keycloak/standalone/configuration/standalone.xml
+# Copy themes
+COPY themes /opt/keycloak/themes
+COPY hobbit /opt/keycloak/themes/hobbit/login/hobbit
 
-RUN mkdir -p /opt/jboss/keycloak/standalone/data/db
+# Run the build to lock in the configuration
+RUN /opt/keycloak/bin/kc.sh build
 
-VOLUME ["/opt/jboss/keycloak/standalone/data/db"]
-
-ADD themes /opt/jboss/keycloak/themes
-
-ADD hobbit /opt/jboss/keycloak/themes/hobbit/login/hobbit
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
